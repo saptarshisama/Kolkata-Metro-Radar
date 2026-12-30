@@ -176,7 +176,7 @@ function getAllStations() {
 }
 
 function fillPlannerSelects() {
-  const stations = getAllStations();
+  const stations = getAllStations().sort((a, b) => a.localeCompare(b, "en"));
   const from = document.querySelector("#from-station");
   const to = document.querySelector("#to-station");
   from.value = "Howrah Maidan";
@@ -211,9 +211,11 @@ function attachStationAutocomplete(input, stations) {
     close();
     input.dispatchEvent(new Event("change", { bubbles: true }));
   };
-  const render = () => {
+  const render = (showAll = false) => {
     const query = normalizeStationName(input.value);
-    matches = stations.filter(station => !query || normalizeStationName(station).includes(query)).slice(0, 8);
+    matches = showAll || !query
+      ? [...stations]
+      : stations.filter(station => normalizeStationName(station).includes(query));
     activeIndex = -1;
     if (!matches.length) {
       listbox.innerHTML = `<span class="station-suggestion-empty">No matching station</span>`;
@@ -232,14 +234,15 @@ function attachStationAutocomplete(input, stations) {
     input.setAttribute("aria-activedescendant", active.id);
     active.scrollIntoView({ block: "nearest" });
   };
-  input.addEventListener("focus", render);
-  input.addEventListener("input", render);
+  input.addEventListener("focus", () => render(true));
+  input.addEventListener("input", () => render());
   input.addEventListener("keydown", event => {
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      if (listbox.hidden) render();
+      if (listbox.hidden) render(true);
       if (!matches.length) return;
       event.preventDefault();
-      setActive(activeIndex + (event.key === "ArrowDown" ? 1 : -1));
+      const direction = event.key === "ArrowDown" ? 1 : -1;
+      setActive(activeIndex < 0 ? (direction > 0 ? 0 : matches.length - 1) : activeIndex + direction);
     } else if (event.key === "Enter" && !listbox.hidden && activeIndex >= 0) {
       event.preventDefault();
       choose(matches[activeIndex]);
@@ -344,16 +347,20 @@ function showJourney(origin, destination) {
     return;
   }
   const summary = summarizeJourney(result, origin, destination);
-  const routeText = summary.segments.map((segment, index) => {
+  const routeText = summary.segments.flatMap((segment, index) => {
     const line = lineById[segment.lineId];
     const fromIndex = line.stations.indexOf(segment.from);
     const toIndex = line.stations.indexOf(segment.to);
     const stops = Math.abs(toIndex - fromIndex);
-    const direction = toIndex > fromIndex ? `towards ${line.to}` : `towards ${line.from}`;
+    const direction = toIndex > fromIndex ? line.to : line.from;
     const segmentStations = line.stations.slice(Math.min(fromIndex, toIndex), Math.max(fromIndex, toIndex) + 1);
     if (toIndex < fromIndex) segmentStations.reverse();
     const stationPath = segmentStations.map((station, stationIndex) => stationIndex === 0 ? station : ` ${station}`).join(" → ");
-    return `<li class="route-leg"><span class="route-line-chip" style="--line-color:${line.color}"><i></i>${line.name}</span><span class="route-leg-detail"><strong>${segment.from} to ${segment.to}</strong><small>Board towards ${direction} · ${stops} ${stops === 1 ? "stop" : "stops"}</small><span class="route-station-path">${stationPath}</span></span></li>`;
+    const transfer = index > 0
+      ? `<li class="route-change"><span class="route-change-mark" aria-hidden="true">↪</span><span><strong>Change to ${line.name}</strong> at ${escapeHtml(summary.segments[index - 1].to)}</span></li>`
+      : "";
+    const leg = `<li class="route-leg"><span class="route-line-chip" style="--line-color:${line.color}"><i></i>${line.name}</span><span class="route-leg-detail"><strong>${segment.from} to ${segment.to}</strong><small>Board towards ${direction} · ${stops} ${stops === 1 ? "stop" : "stops"}</small><span class="route-station-path">${stationPath}</span></span></li>`;
+    return [transfer, leg].filter(Boolean);
   }).join("");
   const changeText = summary.changes === 0 ? "No line changes" : `${summary.changes} line ${summary.changes === 1 ? "change" : "changes"}`;
   root.innerHTML = `<strong>${origin} to ${destination}</strong><span class="route-summary-count">${changeText}</span><ol class="route-legs">${routeText}</ol><div class="route-transfer">Route is based on listed stations and confirmed interchanges. Train arrival times aren’t live here.</div>`;

@@ -8,7 +8,7 @@ A lightweight, responsive metro guide for Kolkata. Open `index.html` in a browse
 - Calls out the Blue Line short-turn at Shahid Khudiram.
 - Shows the Orange Line passenger shutdown on 29–31 December 2026 while that notice is in effect.
 - Shows the special late departures on the Blue and Green lines on 31 December 2026.
-- Plans routes across the currently connected Blue, Green, Yellow, and Purple corridors. Station search accepts partial text and keyboard or touch selection, then shows the line direction, ordered stations, stop counts, and changes.
+- Plans routes across the currently connected Blue, Green, Yellow, and Purple corridors. Focusing a station field opens a scrollable list of all 55 stations; typing filters it. Keyboard and touch selection show the line direction, ordered stations, stop counts, and changes.
 - Uses only the confirmed passenger interchanges: Blue–Green at Esplanade and Blue–Yellow at Noapara.
 - Keeps Orange Line stations searchable, but excludes them from route results until passenger service after the published 29–31 December 2026 suspension is confirmed by a current source.
 - Lets commuters save a delay or disruption note in browser storage on the current device.
