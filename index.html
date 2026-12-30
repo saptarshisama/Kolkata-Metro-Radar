@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f8f5" />
+    <meta name="description" content="A clear guide to Kolkata Metro lines, station routes and service notices." />
+    <title>Metroline — Kolkata Metro, made clear</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="Metroline home">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="brand-name">metroline<span>.</span><small>KOLKATA</small></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="nav-link" href="#service">Status</a>
+        <a class="nav-link" href="#planner">Trip planner</a>
+        <a class="nav-link active" href="#network">Lines</a>
+      </nav>
+      <div class="header-actions">
+        <span class="today-label" id="today-label"></span>
+        <button class="button button-report" id="open-report" type="button"><span class="plus-mark">+</span> Report an issue</button>
+      </div>
+    </header>
+    <nav class="mobile-nav" aria-label="Main navigation">
+      <a class="mobile-nav-link" href="#service">Status</a>
+      <a class="mobile-nav-link" href="#planner">Plan</a>
+      <a class="mobile-nav-link active" href="#network">Lines</a>
+    </nav>
+
+    <main id="top">
+      <section class="hero page-wrap" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> KOLKATA, WEST BENGAL</div>
+          <h1 id="hero-title">Kolkata Metro,<br /><em>made simple.</em></h1>
+          <p class="hero-intro">Plan a route and check published service notices for all five passenger lines.</p>
+          <div class="hero-meta">
+            <span class="meta-icon">↗</span>
+            <span><strong>5 passenger lines</strong></span>
+            <span class="meta-divider"></span>
+            <span class="meta-icon small-circle">i</span>
+            <span>Live arrivals unavailable</span>
+          </div>
+        </div>
+        <div class="hero-art" aria-label="Schematic of Kolkata Metro lines">
+          <div class="art-sun"></div>
+          <div class="art-label art-label-top">NORTH <span>↑</span></div>
+          <div class="art-label art-label-bottom">SOUTH <span>↓</span></div>
+          <svg class="network-sketch" viewBox="0 0 510 345" role="img" aria-label="A simplified diagram showing five colored metro routes">
+            <path class="sketch-line sketch-blue" d="M95 25 V290" />
+            <path class="sketch-line sketch-blue sketch-muted" d="M95 290 V320" />
+            <path class="sketch-line sketch-green" d="M72 155 H440" />
+            <path class="sketch-line sketch-yellow" d="M95 25 H235 V83" />
+            <path class="sketch-line sketch-purple" d="M130 250 H325 V190" />
+            <path class="sketch-line sketch-orange" d="M185 290 H235 V320" />
+            <path class="sketch-line sketch-orange sketch-muted" d="M235 320 H440" />
+            <circle class="sketch-stop" cx="95" cy="155" r="8" />
+            <circle class="sketch-stop" cx="235" cy="155" r="8" />
+            <circle class="sketch-stop" cx="95" cy="290" r="7" />
+            <circle class="sketch-stop" cx="235" cy="320" r="7" />
+            <circle class="sketch-stop" cx="325" cy="250" r="7" />
+            <circle class="sketch-stop" cx="440" cy="155" r="7" />
+            <circle class="sketch-stop" cx="95" cy="320" r="7" />
+            <circle class="sketch-stop" cx="95" cy="25" r="7" />
+            <text x="109" y="148">ESPLANADE</text>
+            <text x="249" y="148">SEALDAH</text>
+            <text x="109" y="298">SHAHID KHUDIRAM</text>
+            <text x="245" y="321">KAVI SUBHASH</text>
+            <text x="337" y="245">MAJERHAT</text>
+            <text x="454" y="148">SALT LAKE SECTOR V</text>
+            <text x="109" y="31">DAKSHINESWAR</text>
+          </svg>
+          <div class="art-caption"><span class="caption-spark">✳</span><span>Five lines.<br /><strong>One city.</strong></span></div>
+          <div class="art-credit">SCHEMATIC · NOT TO SCALE</div>
+        </div>
+      </section>
+
+      <section class="status-section page-wrap" id="service" aria-labelledby="service-title">
+        <div class="section-heading service-heading">
+          <div>
+            <div class="section-kicker">BEFORE YOU HEAD OUT</div>
+            <h2 id="service-title">Service at a glance</h2>
+          </div>
+          <div class="feed-note"><span class="feed-symbol">↻</span><span><strong>Live train tracking isn’t published</strong><small>Static source snapshot · 31 Dec 2026</small><a class="official-updates" href="https://mtp.indianrailways.gov.in/" target="_blank" rel="noopener noreferrer">Metro Railway updates ↗</a></span></div>
+        </div>
+        <div class="notice-stack" id="notice-stack" aria-live="polite"></div>
+        <div class="line-status-grid" id="line-status-grid"></div>
+        <div class="status-footnote"><span class="status-footnote-icon">i</span> “No live update” means no public real-time feed is available here. Always check Metro Railway notices before travelling.</div>
+      </section>
+
+      <section class="planner-section page-wrap" id="planner" aria-labelledby="planner-title">
+        <div class="planner-card">
+          <div class="planner-intro">
+            <div class="section-kicker">A BETTER WAY ACROSS TOWN</div>
+            <h2 id="planner-title">Where are you<br />going today?</h2>
+            <p>Pick two stations to see a simple route and any line changes.</p>
+            <div class="planner-decoration" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+          </div>
+          <form class="journey-form" id="journey-form">
+            <div class="station-field-wrap">
+              <label class="station-field">
+                <span class="field-icon origin-icon" aria-hidden="true"></span>
+                <span class="field-content"><small>FROM</small><input id="from-station" type="text" list="station-options" inputmode="search" autocomplete="off" aria-label="Starting station" /></span>
+                <span class="field-chevron" aria-hidden="true">⌄</span>
+              </label>
+              <button class="swap-button" id="swap-stations" type="button" aria-label="Swap origin and destination">⇅</button>
+              <label class="station-field">
+                <span class="field-icon destination-icon" aria-hidden="true"></span>
+                <span class="field-content"><small>TO</small><input id="to-station" type="text" list="station-options" inputmode="search" autocomplete="off" aria-label="Destination station" /></span>
+                <span class="field-chevron" aria-hidden="true">⌄</span>
+              </label>
+            </div>
+            <datalist id="station-options"></datalist>
+            <button class="button button-plan" type="submit">Find my route <span>→</span></button>
+            <div class="route-result" id="route-result" aria-live="polite"></div>
+          </form>
+        </div>
+      </section>
+
+      <section class="network-section page-wrap" id="network" aria-labelledby="network-title">
+        <div class="section-heading network-heading">
+          <div>
+            <div class="section-kicker">KNOW YOUR WAY AROUND</div>
+            <h2 id="network-title">The network</h2>
+          </div>
+          <div class="network-controls">
+            <label class="search-box"><span aria-hidden="true">⌕</span><input id="station-search" type="search" placeholder="Find a station" aria-label="Search stations" /></label>
+            <a class="text-link" href="https://mtp.indianrailways.gov.in/connect/custom/MAP" target="_blank" rel="noopener noreferrer">Official map <span>↗</span></a>
+          </div>
+        </div>
+        <div class="line-filter" id="line-filter" aria-label="Filter metro lines"></div>
+        <div class="network-list" id="network-list"></div>
+      </section>
+
+      <section class="report-band page-wrap">
+        <div class="report-band-icon" aria-hidden="true">!</div>
+        <div><strong>On the platform right now?</strong><p>Share what you’re seeing. Reports stay on this device and aren’t verified or sent to Metro Railway.</p></div>
+        <button class="button button-report-light" type="button" data-open-report>Report a delay <span>↗</span></button>
+      </section>
+    </main>
+
+    <footer class="footer page-wrap">
+      <a class="brand footer-brand" href="#top" aria-label="Metroline home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span class="brand-name">metroline<span>.</span><small>KOLKATA</small></span></a>
+      <p>Made for the journey. Route and service information can change; confirm with Metro Railway before travelling.</p>
+      <a href="#sources" class="source-link">Sources &amp; data notes <span>↗</span></a>
+      <div class="footer-bottom" id="sources">
+        <span>© <span id="year"></span> Metroline Kolkata</span>
+        <span>Not affiliated with Metro Railway Kolkata</span>
+        <a href="https://mtp.indianrailways.gov.in/" target="_blank" rel="noopener noreferrer">Metro Railway, Kolkata ↗</a>
+      </div>
+    </footer>
+
+    <dialog class="report-dialog" id="report-dialog" aria-labelledby="report-title">
+      <form method="dialog" class="dialog-close-form"><button class="dialog-close" aria-label="Close report form">×</button></form>
+      <div class="dialog-kicker">COMMUTER NOTE</div>
+      <h2 id="report-title">What are you seeing?</h2>
+      <p class="dialog-copy">Add a local note about a delay or disruption. It stays on this device and is not an official Metro Railway report.</p>
+      <form id="report-form" class="report-form">
+        <label>Metro line<select id="report-line" required></select></label>
+        <label>Station <select id="report-station"><option value="">Choose a station (optional)</option></select></label>
+        <label>What’s happening?<select id="report-type" required><option value="Delay">Train delay</option><option value="Crowding">Crowding</option><option value="Service stopped">Service stopped</option><option value="Other">Other issue</option></select></label>
+        <label id="delay-range-wrap">Approx. delay<select id="report-delay"><option value="Not sure">Not sure</option><option value="5–10 min">5–10 min</option><option value="10–20 min">10–20 min</option><option value="20+ min">20+ min</option></select></label>
+        <label>Details <textarea id="report-details" rows="3" maxlength="180" placeholder="A short note to help you remember…"></textarea></label>
+        <div class="dialog-actions"><button class="button button-cancel" id="cancel-report" type="button">Cancel</button><button class="button button-plan" type="submit">Save on this device <span>→</span></button></div>
+      </form>
+      <div class="saved-reports" id="saved-reports"></div>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
