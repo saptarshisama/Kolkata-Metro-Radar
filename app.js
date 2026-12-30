@@ -192,19 +192,60 @@ function fillPlannerSelects() {
   });
   document.querySelector("#journey-form").addEventListener("submit", event => {
     event.preventDefault();
+    from.closeStationSuggestions?.();
+    to.closeStationSuggestions?.();
     showJourney(resolveStation(from.value, stations), resolveStation(to.value, stations));
   });
 }
 
 function attachStationAutocomplete(input, stations) {
   const listbox = document.getElementById(input.getAttribute("aria-controls"));
+  const field = input.closest(".station-field");
+  const toggle = field.querySelector("[data-station-toggle]");
+  const journeyForm = input.closest(".journey-form");
   let matches = [];
   let activeIndex = -1;
   const close = () => {
     listbox.hidden = true;
     input.setAttribute("aria-expanded", "false");
+    toggle.setAttribute("aria-expanded", "false");
     input.removeAttribute("aria-activedescendant");
     activeIndex = -1;
+  };
+  input.closeStationSuggestions = close;
+  const positionPopup = () => {
+    if (listbox.hidden) return;
+    const rect = input.getBoundingClientRect();
+    const edge = 12;
+    const gap = 8;
+    const topbar = document.querySelector(".topbar");
+    const topbarRect = topbar?.getBoundingClientRect();
+    const safeTop = topbarRect && topbarRect.bottom > 0 && topbarRect.top <= edge
+      ? Math.max(edge, topbarRect.bottom + 8)
+      : edge;
+    const mobileNav = document.querySelector(".mobile-nav");
+    const navVisible = mobileNav && getComputedStyle(mobileNav).display !== "none";
+    const navTop = navVisible ? mobileNav.getBoundingClientRect().top : window.innerHeight;
+    const safeBottom = Math.min(window.innerHeight - edge, navTop - 8);
+    const width = Math.min(Math.max(rect.width, 280), Math.max(220, window.innerWidth - edge * 2));
+    const left = Math.max(edge, Math.min(rect.left, window.innerWidth - width - edge));
+    const belowViewport = Math.max(0, safeBottom - rect.bottom - gap);
+    const aboveViewport = Math.max(0, rect.top - gap - safeTop);
+    const submit = journeyForm.querySelector(".button-plan").getBoundingClientRect();
+    const overlapsSubmit = left < submit.right && left + width > submit.left;
+    const belowSubmit = Math.max(0, submit.top - rect.bottom - gap);
+    const below = overlapsSubmit ? Math.min(belowViewport, belowSubmit) : belowViewport;
+    const openAbove = below < 176 && aboveViewport > below + 16;
+    const available = openAbove ? aboveViewport : below;
+    const maxHeight = Math.min(320, Math.max(0, available));
+
+    listbox.style.position = "fixed";
+    listbox.style.left = `${left}px`;
+    listbox.style.width = `${width}px`;
+    listbox.style.maxHeight = `${maxHeight}px`;
+    listbox.style.top = `${openAbove ? Math.max(safeTop, rect.top - gap) : Math.min(safeBottom, rect.bottom + gap)}px`;
+    listbox.style.bottom = "auto";
+    listbox.style.transform = openAbove ? "translateY(-100%)" : "none";
   };
   const choose = station => {
     input.value = station;
@@ -222,8 +263,11 @@ function attachStationAutocomplete(input, stations) {
     } else {
       listbox.innerHTML = matches.map((station, index) => `<button class="station-suggestion" id="${input.id}-option-${index}" type="button" role="option" aria-selected="false" data-station-option="${escapeHtml(station)}">${escapeHtml(station)}</button>`).join("");
     }
+    listbox.scrollTop = 0;
     listbox.hidden = false;
     input.setAttribute("aria-expanded", "true");
+    toggle.setAttribute("aria-expanded", "true");
+    positionPopup();
   };
   const setActive = index => {
     activeIndex = (index + matches.length) % matches.length;
@@ -236,6 +280,13 @@ function attachStationAutocomplete(input, stations) {
   };
   input.addEventListener("focus", () => render(true));
   input.addEventListener("input", () => render());
+  toggle.addEventListener("pointerdown", event => event.preventDefault());
+  toggle.addEventListener("click", () => {
+    if (listbox.hidden) {
+      input.focus({ preventScroll: true });
+      render(true);
+    } else close();
+  });
   input.addEventListener("keydown", event => {
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       if (listbox.hidden) render(true);
@@ -253,6 +304,11 @@ function attachStationAutocomplete(input, stations) {
     const option = event.target.closest("[data-station-option]");
     if (option) choose(option.dataset.stationOption);
   });
+  document.addEventListener("pointerdown", event => {
+    if (!field.contains(event.target)) close();
+  }, true);
+  window.addEventListener("resize", positionPopup);
+  window.addEventListener("scroll", positionPopup, true);
   input.addEventListener("blur", () => window.setTimeout(close, 120));
 }
 
@@ -493,6 +549,47 @@ function initReportDialog() {
   });
 }
 
+function initSectionNavigation() {
+  const links = [...document.querySelectorAll(".nav-link, .mobile-nav-link")];
+  const sections = ["service", "planner", "network"]
+    .map(id => document.getElementById(id))
+    .filter(Boolean);
+  if (!links.length || !sections.length) return;
+
+  let framePending = false;
+  const syncActiveLink = () => {
+    framePending = false;
+    const headerHeight = document.querySelector(".topbar")?.getBoundingClientRect().height || 0;
+    const marker = Math.max(headerHeight + 24, Math.min(window.innerHeight * 0.38, 360));
+    let currentSection = sections[0];
+
+    for (const section of sections) {
+      if (section.getBoundingClientRect().top <= marker) currentSection = section;
+      else break;
+    }
+    if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+      currentSection = sections[sections.length - 1];
+    }
+
+    for (const link of links) {
+      const selected = link.getAttribute("href") === `#${currentSection.id}`;
+      link.classList.toggle("active", selected);
+      if (selected) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
+  };
+  const scheduleSync = () => {
+    if (framePending) return;
+    framePending = true;
+    window.requestAnimationFrame(syncActiveLink);
+  };
+
+  window.addEventListener("scroll", scheduleSync, { passive: true });
+  window.addEventListener("resize", scheduleSync);
+  window.addEventListener("hashchange", scheduleSync);
+  syncActiveLink();
+}
+
 initDate();
 renderNotices();
 renderStatusCards();
@@ -502,3 +599,4 @@ fillPlannerSelects();
 fillReportSelects();
 initSearch();
 initReportDialog();
+initSectionNavigation();

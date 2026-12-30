@@ -21,7 +21,7 @@
       <nav class="main-nav" aria-label="Main navigation">
         <a class="nav-link" href="#service">Status</a>
         <a class="nav-link" href="#planner">Trip planner</a>
-        <a class="nav-link active" href="#network">Lines</a>
+        <a class="nav-link" href="#network">Lines</a>
       </nav>
       <div class="header-actions">
         <span class="today-label" id="today-label"></span>
@@ -31,7 +31,7 @@
     <nav class="mobile-nav" aria-label="Main navigation">
       <a class="mobile-nav-link" href="#service">Status</a>
       <a class="mobile-nav-link" href="#planner">Plan</a>
-      <a class="mobile-nav-link active" href="#network">Lines</a>
+      <a class="mobile-nav-link" href="#network">Lines</a>
     </nav>
 
     <main id="top">
@@ -104,17 +104,17 @@
           </div>
           <form class="journey-form" id="journey-form">
             <div class="station-field-wrap">
-              <label class="station-field">
+              <div class="station-field">
                 <span class="field-icon origin-icon" aria-hidden="true"></span>
-                <span class="field-content"><small>FROM</small><input id="from-station" type="text" inputmode="search" autocomplete="off" aria-label="Starting station" aria-autocomplete="list" aria-controls="from-station-suggestions" aria-expanded="false" /><span class="station-suggestions" id="from-station-suggestions" role="listbox" aria-label="Starting station suggestions" hidden></span></span>
-                <span class="field-chevron" aria-hidden="true">⌄</span>
-              </label>
+                <span class="field-content"><label class="field-label" for="from-station">FROM</label><input id="from-station" type="text" inputmode="search" autocomplete="off" aria-label="Starting station" aria-autocomplete="list" aria-controls="from-station-suggestions" aria-expanded="false" /><span class="station-suggestions" id="from-station-suggestions" role="listbox" aria-label="Starting station suggestions" hidden></span></span>
+                <button class="field-chevron" type="button" data-station-toggle aria-label="Browse starting stations" aria-controls="from-station-suggestions" aria-expanded="false">⌄</button>
+              </div>
               <button class="swap-button" id="swap-stations" type="button" aria-label="Swap origin and destination">⇅</button>
-              <label class="station-field">
+              <div class="station-field">
                 <span class="field-icon destination-icon" aria-hidden="true"></span>
-                <span class="field-content"><small>TO</small><input id="to-station" type="text" inputmode="search" autocomplete="off" aria-label="Destination station" aria-autocomplete="list" aria-controls="to-station-suggestions" aria-expanded="false" /><span class="station-suggestions" id="to-station-suggestions" role="listbox" aria-label="Destination suggestions" hidden></span></span>
-                <span class="field-chevron" aria-hidden="true">⌄</span>
-              </label>
+                <span class="field-content"><label class="field-label" for="to-station">TO</label><input id="to-station" type="text" inputmode="search" autocomplete="off" aria-label="Destination station" aria-autocomplete="list" aria-controls="to-station-suggestions" aria-expanded="false" /><span class="station-suggestions" id="to-station-suggestions" role="listbox" aria-label="Destination suggestions" hidden></span></span>
+                <button class="field-chevron" type="button" data-station-toggle aria-label="Browse destination stations" aria-controls="to-station-suggestions" aria-expanded="false">⌄</button>
+              </div>
             </div>
             <button class="button button-plan" type="submit">Find my route <span>→</span></button>
             <div class="route-result" id="route-result" aria-live="polite"></div>
