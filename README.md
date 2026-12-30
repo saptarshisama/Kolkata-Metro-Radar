@@ -4,18 +4,20 @@ A lightweight, responsive metro guide for Kolkata. Open `index.html` in a browse
 
 ## What it does
 
-- Shows the five passenger lines and their station sequences.
+- Shows five Kolkata Metro line station sequences, covering 55 unique listed stations.
 - Calls out the Blue Line short-turn at Shahid Khudiram.
 - Shows the Orange Line passenger shutdown on 29–31 December 2026 while that notice is in effect.
 - Shows the special late departures on the Blue and Green lines on 31 December 2026.
-- Plans a stop-count route across the currently connected corridors. It does not estimate arrival times.
+- Plans routes across the currently connected Blue, Green, Yellow, and Purple corridors. Station search accepts partial text and keyboard or touch selection, then shows the line direction, ordered stations, stop counts, and changes.
+- Uses only the confirmed passenger interchanges: Blue–Green at Esplanade and Blue–Yellow at Noapara.
+- Keeps Orange Line stations searchable, but excludes them from route results until passenger service after the published 29–31 December 2026 suspension is confirmed by a current source.
 - Lets commuters save a delay or disruption note in browser storage on the current device.
 
 ## Data and limits
 
 Metro Railway Kolkata does not expose a public live train-position or live ETA feed that this site can use. The tracker therefore separates official service notices from live train tracking. “Live updates unavailable” does not mean a line has been checked and confirmed normal.
 
-The Orange Line notice is date-gated to 29–31 December 2026. It reports that passenger service is suspended during trials and a Commissioner of Railway Safety inspection; the app does not assume a restart date.
+The Orange Line notice is date-gated to 29–31 December 2026. It reports that passenger service is suspended during trials and a Commissioner of Railway Safety inspection. The app does not infer that service resumed after that notice ended, so Orange Line routes remain unavailable until a current source confirms passenger service.
 
 Commuter reports are local notes only. They are not uploaded, shared with other riders, verified, or sent to Metro Railway.
 

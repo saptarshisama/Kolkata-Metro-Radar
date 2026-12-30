@@ -106,17 +106,16 @@
             <div class="station-field-wrap">
               <label class="station-field">
                 <span class="field-icon origin-icon" aria-hidden="true"></span>
-                <span class="field-content"><small>FROM</small><input id="from-station" type="text" list="station-options" inputmode="search" autocomplete="off" aria-label="Starting station" /></span>
+                <span class="field-content"><small>FROM</small><input id="from-station" type="text" inputmode="search" autocomplete="off" aria-label="Starting station" aria-autocomplete="list" aria-controls="from-station-suggestions" aria-expanded="false" /><span class="station-suggestions" id="from-station-suggestions" role="listbox" aria-label="Starting station suggestions" hidden></span></span>
                 <span class="field-chevron" aria-hidden="true">⌄</span>
               </label>
               <button class="swap-button" id="swap-stations" type="button" aria-label="Swap origin and destination">⇅</button>
               <label class="station-field">
                 <span class="field-icon destination-icon" aria-hidden="true"></span>
-                <span class="field-content"><small>TO</small><input id="to-station" type="text" list="station-options" inputmode="search" autocomplete="off" aria-label="Destination station" /></span>
+                <span class="field-content"><small>TO</small><input id="to-station" type="text" inputmode="search" autocomplete="off" aria-label="Destination station" aria-autocomplete="list" aria-controls="to-station-suggestions" aria-expanded="false" /><span class="station-suggestions" id="to-station-suggestions" role="listbox" aria-label="Destination suggestions" hidden></span></span>
                 <span class="field-chevron" aria-hidden="true">⌄</span>
               </label>
             </div>
-            <datalist id="station-options"></datalist>
             <button class="button button-plan" type="submit">Find my route <span>→</span></button>
             <div class="route-result" id="route-result" aria-live="polite"></div>
           </form>

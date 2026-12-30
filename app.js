@@ -57,7 +57,9 @@ function isOrangeClosed(date = new Date()) {
 }
 
 function lineIsAvailable(line, date = new Date()) {
-  return line.id !== "orange" || !isOrangeClosed(date);
+  // The published Orange Line suspension ends on 31 Dec 2026. Without a
+  // follow-up source, do not infer that passenger service resumed afterward.
+  return line.id !== "orange";
 }
 
 function formatDay(date = new Date()) {
@@ -111,15 +113,16 @@ function renderStatusCards() {
     let state = line.status;
     let kind = line.statusKind;
     if (line.id === "orange" && !isOrangeClosed()) {
-      state = "Live updates unavailable";
+      state = "Service status unverified";
       kind = "quiet";
     }
     const statusRoute = line.id === "blue" ? "Service to Shahid Khudiram" : `${line.from} ↔ ${line.to}`;
+    const statusLabel = line.id === "orange" && !isOrangeClosed() ? "Service status unverified" : state;
     return `<a class="status-card" href="#line-${line.id}" style="--line-color:${line.color}">
       <div class="status-top"><span class="line-pill"><i class="line-dot"></i>${line.name}</span><span class="line-number">${line.number}</span></div>
-      <div class="status-name">${line.id === "blue" ? "Partly open" : line.id === "orange" && isOrangeClosed() ? "Temporarily closed" : "Scheduled route"}</div>
+      <div class="status-name">${line.id === "blue" ? "Partly open" : line.id === "orange" && isOrangeClosed() ? "Temporarily closed" : line.id === "orange" ? "Status to confirm" : "Scheduled route"}</div>
       <div class="status-route">${statusRoute}</div>
-      <div class="status-state ${kind}"><i class="state-dot"></i>${state}</div>
+      <div class="status-state ${kind}"><i class="state-dot"></i>${statusLabel}</div>
     </a>`;
   }).join("");
 }
@@ -152,11 +155,14 @@ function renderLineCards() {
     const warning = line.id === "blue"
       ? `<div class="line-card-warning warning-red">Blue Line trains terminate at Shahid Khudiram. Kavi Subhash Blue Line platforms are closed; no Blue ↔ Orange interchange is available there.</div>`
       : line.id === "orange" && isOrangeClosed()
-        ? `<div class="line-card-warning">No passenger service Dec 29–31. Trials and safety inspection are under way; check the official notice for the next service day.</div>` : "";
-    const liveStatus = line.id === "blue" ? "Short-turn · service ends at Shahid Khudiram" : line.id === "orange" && isOrangeClosed() ? "Suspended · Dec 29–31" : "Live train positions unavailable";
+        ? `<div class="line-card-warning">The notice says no passenger service Dec 29–31 during trials and a safety inspection. Check Metro Railway for the next service day.</div>`
+        : line.id === "orange"
+          ? `<div class="line-card-warning">The published no-service notice covered Dec 29–31, 2026. A later passenger-service notice has not been confirmed here, so this line is excluded from route results.</div>` : "";
+    const liveStatus = line.id === "blue" ? "Short-turn · service ends at Shahid Khudiram" : line.id === "orange" && isOrangeClosed() ? "Suspended · Dec 29–31" : line.id === "orange" ? "Service status unverified · not used in route results" : "Live train positions unavailable";
     const statusKind = line.id === "orange" && !isOrangeClosed() ? "quiet" : line.statusKind;
+    const lineStatus = line.id === "orange" && !isOrangeClosed() ? "Service status unverified" : line.status;
     return `<article class="line-card" id="line-${line.id}" data-line-card="${line.id}" data-search-text="${line.name} ${line.stations.join(" ")}" style="--line-color:${line.color}">
-      <div class="line-card-top"><div class="line-identity"><i class="line-stripe"></i><div><h3 class="line-card-title">${line.name} <span class="line-number">${line.number}</span></h3><div class="line-card-endpoints">${line.from}<b>→</b>${line.to}</div></div></div><span class="line-status-label ${statusKind}"><i class="state-dot"></i>${line.id === "orange" && !isOrangeClosed() ? "No live feed" : line.status}</span></div>
+      <div class="line-card-top"><div class="line-identity"><i class="line-stripe"></i><div><h3 class="line-card-title">${line.name} <span class="line-number">${line.number}</span></h3><div class="line-card-endpoints">${line.from}<b>→</b>${line.to}</div></div></div><span class="line-status-label ${statusKind}"><i class="state-dot"></i>${lineStatus}</span></div>
       <div class="line-route-scroll" role="img" aria-label="${line.name} station route from ${line.from} to ${line.to}"><div class="line-route-track">${lineStops}</div></div>
       ${warning}
       <details class="line-card-details"><summary>All ${line.stations.length} stations <span>View station list</span></summary><div class="station-list">${stationChips}</div></details>
@@ -173,19 +179,94 @@ function fillPlannerSelects() {
   const stations = getAllStations();
   const from = document.querySelector("#from-station");
   const to = document.querySelector("#to-station");
-  document.querySelector("#station-options").innerHTML = stations.map(station => `<option value="${station}"></option>`).join("");
   from.value = "Howrah Maidan";
   to.value = "Salt Lake Sector V";
+  attachStationAutocomplete(from, stations);
+  attachStationAutocomplete(to, stations);
   document.querySelector("#swap-stations").addEventListener("click", () => {
     const previous = from.value;
     from.value = to.value;
     to.value = previous;
+    document.querySelector("#route-result").classList.remove("visible");
+    from.focus();
   });
   document.querySelector("#journey-form").addEventListener("submit", event => {
     event.preventDefault();
-    showJourney(from.value, to.value);
+    showJourney(resolveStation(from.value, stations), resolveStation(to.value, stations));
   });
 }
+
+function attachStationAutocomplete(input, stations) {
+  const listbox = document.getElementById(input.getAttribute("aria-controls"));
+  let matches = [];
+  let activeIndex = -1;
+  const close = () => {
+    listbox.hidden = true;
+    input.setAttribute("aria-expanded", "false");
+    input.removeAttribute("aria-activedescendant");
+    activeIndex = -1;
+  };
+  const choose = station => {
+    input.value = station;
+    close();
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+  const render = () => {
+    const query = normalizeStationName(input.value);
+    matches = stations.filter(station => !query || normalizeStationName(station).includes(query)).slice(0, 8);
+    activeIndex = -1;
+    if (!matches.length) {
+      listbox.innerHTML = `<span class="station-suggestion-empty">No matching station</span>`;
+    } else {
+      listbox.innerHTML = matches.map((station, index) => `<button class="station-suggestion" id="${input.id}-option-${index}" type="button" role="option" aria-selected="false" data-station-option="${escapeHtml(station)}">${escapeHtml(station)}</button>`).join("");
+    }
+    listbox.hidden = false;
+    input.setAttribute("aria-expanded", "true");
+  };
+  const setActive = index => {
+    activeIndex = (index + matches.length) % matches.length;
+    listbox.querySelectorAll("[role=option]").forEach((option, optionIndex) => {
+      option.setAttribute("aria-selected", String(optionIndex === activeIndex));
+    });
+    const active = listbox.querySelector(`#${input.id}-option-${activeIndex}`);
+    input.setAttribute("aria-activedescendant", active.id);
+    active.scrollIntoView({ block: "nearest" });
+  };
+  input.addEventListener("focus", render);
+  input.addEventListener("input", render);
+  input.addEventListener("keydown", event => {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      if (listbox.hidden) render();
+      if (!matches.length) return;
+      event.preventDefault();
+      setActive(activeIndex + (event.key === "ArrowDown" ? 1 : -1));
+    } else if (event.key === "Enter" && !listbox.hidden && activeIndex >= 0) {
+      event.preventDefault();
+      choose(matches[activeIndex]);
+    } else if (event.key === "Escape") close();
+  });
+  listbox.addEventListener("pointerdown", event => event.preventDefault());
+  listbox.addEventListener("click", event => {
+    const option = event.target.closest("[data-station-option]");
+    if (option) choose(option.dataset.stationOption);
+  });
+  input.addEventListener("blur", () => window.setTimeout(close, 120));
+}
+
+function normalizeStationName(name) {
+  return String(name || "").normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleLowerCase("en");
+}
+
+function resolveStation(value, stations = getAllStations()) {
+  const normalized = normalizeStationName(value);
+  return stations.find(station => normalizeStationName(station) === normalized) || null;
+}
+
+// Only these same-platform connections are confirmed as passenger interchanges.
+const interchanges = new Map([
+  ["Noapara", new Set(["blue", "yellow"])],
+  ["Esplanade", new Set(["blue", "green"])]
+]);
 
 function findRoute(origin, destination) {
   if (origin === destination) return { same: true };
@@ -215,12 +296,12 @@ function findRoute(origin, destination) {
         queue.push({ ...item, station: nextStation, steps: [...item.steps, { lineId: line.id, from: item.station, to: nextStation }] });
       }
     }
-    for (const otherId of stationLines.get(item.station) || []) {
-      if (otherId === item.lineId) continue;
+    for (const otherId of interchanges.get(item.station) || []) {
+      if (otherId === item.lineId || !(stationLines.get(item.station) || []).includes(otherId)) continue;
       const key = `${item.station}:${otherId}`;
       if (!visited.has(key)) {
         visited.add(key);
-        queue.push({ ...item, lineId: otherId });
+        queue.push({ ...item, lineId: otherId, steps: [...item.steps, { transfer: true, station: item.station, fromLineId: item.lineId, toLineId: otherId }] });
       }
     }
   }
@@ -230,6 +311,7 @@ function findRoute(origin, destination) {
 function summarizeJourney(result, origin, destination) {
   const segments = [];
   for (const step of result.steps) {
+    if (step.transfer) continue;
     const last = segments.at(-1);
     if (last && last.lineId === step.lineId && last.to === step.from) last.to = step.to;
     else segments.push({ lineId: step.lineId, from: step.from, to: step.to });
@@ -240,9 +322,14 @@ function summarizeJourney(result, origin, destination) {
 function showJourney(origin, destination) {
   const root = document.querySelector("#route-result");
   root.classList.add("visible");
-  const stationNames = new Set(getAllStations());
-  if (!stationNames.has(origin) || !stationNames.has(destination)) {
-    root.innerHTML = `<strong>Choose a station from the suggestions.</strong><br>Start typing a station name, then select one of the listed matches.`;
+  root.setAttribute("role", "status");
+  if (!origin || !destination) {
+    const fields = [
+      ["starting station", document.querySelector("#from-station").value],
+      ["destination", document.querySelector("#to-station").value]
+    ].filter(([, value]) => !resolveStation(value));
+    const entered = fields.map(([label]) => label).join(" and ");
+    root.innerHTML = `<strong>Choose a listed ${entered || "station"}.</strong><br>Type a few letters, then pick a station from the suggestions.`;
     return;
   }
   if (origin === destination) {
@@ -251,21 +338,25 @@ function showJourney(origin, destination) {
   }
   const result = findRoute(origin, destination);
   if (!result) {
-    const orangeInvolved = [origin, destination].some(station => lineById.orange.stations.includes(station)) && isOrangeClosed();
-    const why = orangeInvolved ? "The Orange Line has no passenger service Dec 29–31. Check again after Metro Railway posts its next notice." : "These stations aren’t connected by the currently operating Metro corridors. Purple and Orange are separate from the connected Blue, Green and Yellow network.";
+    const closedLine = lines.find(line => !lineIsAvailable(line) && [origin, destination].some(station => line.stations.includes(station)));
+    const why = closedLine ? `${closedLine.name} passenger service is unverified after the published 29–31 December 2026 suspension, so it is not included as an available route. Check Metro Railway for a current notice.` : "These stations are not connected by the currently operating passenger network. Check the line cards below for open sections and interchange stations.";
     root.innerHTML = `<strong>No Metro route available for this selection.</strong><br>${why}`;
     return;
   }
   const summary = summarizeJourney(result, origin, destination);
-  const routeText = summary.segments.map(segment => {
+  const routeText = summary.segments.map((segment, index) => {
     const line = lineById[segment.lineId];
     const fromIndex = line.stations.indexOf(segment.from);
     const toIndex = line.stations.indexOf(segment.to);
     const stops = Math.abs(toIndex - fromIndex);
-    return `<span class="route-line-chip" style="--line-color:${line.color}"><i></i>${line.name}</span><span>${segment.from} → ${segment.to} · ${stops} ${stops === 1 ? "stop" : "stops"}</span>`;
-  }).join(`<span class="route-transfer">· change lines ·</span>`);
+    const direction = toIndex > fromIndex ? `towards ${line.to}` : `towards ${line.from}`;
+    const segmentStations = line.stations.slice(Math.min(fromIndex, toIndex), Math.max(fromIndex, toIndex) + 1);
+    if (toIndex < fromIndex) segmentStations.reverse();
+    const stationPath = segmentStations.map((station, stationIndex) => stationIndex === 0 ? station : ` ${station}`).join(" → ");
+    return `<li class="route-leg"><span class="route-line-chip" style="--line-color:${line.color}"><i></i>${line.name}</span><span class="route-leg-detail"><strong>${segment.from} to ${segment.to}</strong><small>Board towards ${direction} · ${stops} ${stops === 1 ? "stop" : "stops"}</small><span class="route-station-path">${stationPath}</span></span></li>`;
+  }).join("");
   const changeText = summary.changes === 0 ? "No line changes" : `${summary.changes} line ${summary.changes === 1 ? "change" : "changes"}`;
-  root.innerHTML = `<strong>${origin} to ${destination}</strong> · ${changeText}<div class="route-segment">${routeText}</div><div class="route-transfer" style="margin-top:7px">A stop-count route only. Train arrival times aren’t live here.</div>`;
+  root.innerHTML = `<strong>${origin} to ${destination}</strong><span class="route-summary-count">${changeText}</span><ol class="route-legs">${routeText}</ol><div class="route-transfer">Route is based on listed stations and confirmed interchanges. Train arrival times aren’t live here.</div>`;
 }
 
 function filterNetwork() {
