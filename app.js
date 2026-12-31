@@ -332,13 +332,23 @@ function initRefreshUpdates() {
     const requestTimeout = window.setTimeout(() => controller.abort(), 25_000);
     try {
       const response = await fetch("/api/updates?fresh=1", { cache: "no-store", headers: { Accept: "application/json" }, signal: controller.signal });
-      if (!response.ok) throw new Error(`Update service responded ${response.status}.`);
+      if (response.status === 404) throw new Error("UPDATE_ENDPOINT_MISSING");
+      if (!response.ok) throw new Error("UPDATE_ENDPOINT_ERROR");
+      if (!response.headers.get("content-type")?.includes("application/json")) throw new Error("UPDATE_ENDPOINT_NOT_JSON");
       const payload = await response.json();
       renderOfficialUpdates(payload);
       renderLineSchedules(payload);
       status.textContent = describeRefreshResult(payload);
-    } catch {
-      status.textContent = "Could not reach the update service. The saved schedule and notices remain visible; open Metro Railway’s official updates to check manually.";
+    } catch (error) {
+      if (error.message === "UPDATE_ENDPOINT_MISSING" || error.message === "UPDATE_ENDPOINT_NOT_JSON") {
+        status.textContent = "This deployment has no working /api/updates endpoint. Deploy the latest code as a Render Web Service with npm start; a Static Site can’t retrieve the official updates.";
+      } else if (error.name === "AbortError") {
+        status.textContent = "The update check timed out. Saved notices and schedules remain visible; try again or check Metro Railway’s official updates.";
+      } else if (error.message === "UPDATE_ENDPOINT_ERROR") {
+        status.textContent = "The update service returned an error. New information was not retrieved; saved notices and schedules remain visible.";
+      } else {
+        status.textContent = "Could not connect to /api/updates. New information was not retrieved; saved notices remain visible. Check that the Node Web Service is running.";
+      }
     } finally {
       window.clearTimeout(requestTimeout);
       button.disabled = false;

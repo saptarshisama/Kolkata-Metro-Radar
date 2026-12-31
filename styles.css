@@ -500,6 +500,33 @@ h2 { font-size: 29px; letter-spacing: -1.35px; }
 .station-suggestion-empty { padding: 12px; color: #52665a; font-size: 13px; }
 .route-result { padding: 19px; border-color: #d8e6d9; border-radius: 13px; background: linear-gradient(145deg,#f2f8f1,#f8faf6); color: #43574a; font-size: 15px; }
 .route-result strong { color: #1b3324; }
+.route-alternatives { margin-top: 14px; }
+.route-alternatives > p { margin: 0 0 9px; color: #53685a; font-size: 12px; line-height: 1.5; }
+.route-alternative-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.route-alternative-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 9px 12px;
+  border: 1px solid #c8dccd;
+  border-radius: 9px;
+  background: linear-gradient(120deg, #fff, #f5faf5);
+  color: #1c3c2a;
+  box-shadow: 0 2px 7px rgba(31, 61, 41, .05);
+  text-align: left;
+  font-size: 12px;
+  line-height: 1.35;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color .16s, background .16s, box-shadow .16s, transform .16s;
+}
+.route-alternative-button:hover { border-color: #82af91; background: #edf6ee; box-shadow: 0 5px 14px rgba(31, 61, 41, .09); transform: translateY(-1px); }
+.route-alternative-button:focus-visible { outline: 3px solid rgba(8, 114, 79, .28); outline-offset: 2px; }
+.route-alternative-button span { flex: 0 0 auto; padding: 4px 7px; border-radius: 6px; color: #086947; background: #e8f3e9; font-size: 10px; font-weight: 700; white-space: nowrap; }
+.route-alternative-note { margin: 10px 0 0; color: #6d7d71; font-size: 11px; }
 .route-summary-count { color: #075e42; font-size: 13px; }
 .route-legs { gap: 10px; margin-top: 14px; }
 .route-leg { gap: 13px; padding: 14px; border-color: #e0e9df; border-radius: 10px; }
@@ -596,6 +623,8 @@ h2 { font-size: 29px; letter-spacing: -1.35px; }
   .swap-button { position: static; width: 42px; height: 42px; justify-self: center; margin-block: -4px; }
   .button-plan { min-height: 50px; font-size: 14px; }
   .route-result { padding: 14px; font-size: 13px; }
+  .route-alternative-options { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .route-alternative-button { width: 100%; min-height: 46px; padding: 9px 11px; font-size: 12px; }
   .route-leg { display: grid; gap: 7px; padding: 12px; }
   .route-station-path { font-size: 11px; }
   .route-change { margin-left: 10px; font-size: 12px; }
