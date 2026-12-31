@@ -136,6 +136,32 @@ function initDate() {
   document.querySelector("#year").textContent = new Date().getFullYear();
 }
 
+function initThemeToggle() {
+  const button = document.querySelector("#theme-toggle");
+  if (!button) return;
+  const stored = (() => {
+    try { return localStorage.getItem("metroline-theme"); }
+    catch { return null; }
+  })();
+  const preferred = window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  const applyTheme = theme => {
+    const isDark = theme === "dark";
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
+    button.setAttribute("aria-label", `Switch to ${isDark ? "light" : "dark"} mode`);
+    button.title = `Switch to ${isDark ? "light" : "dark"} mode`;
+    button.querySelector(".theme-symbol").textContent = isDark ? "☀" : "☾";
+    button.querySelector(".theme-label").textContent = isDark ? "Light" : "Dark";
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", isDark ? "#111a15" : "#f7f8f5");
+  };
+  applyTheme(stored === "dark" || stored === "light" ? stored : preferred);
+  button.addEventListener("click", () => {
+    const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    applyTheme(theme);
+    try { localStorage.setItem("metroline-theme", theme); } catch {}
+  });
+}
+
 function renderNotices() {
   const today = kolkataDayKey();
   const notices = [];
@@ -867,6 +893,7 @@ function initSectionNavigation() {
 }
 
 initDate();
+initThemeToggle();
 renderNotices();
 renderStatusCards();
 renderFilters();

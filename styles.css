@@ -47,6 +47,9 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .today-label { color: #747d76; font-size: 11px; font-weight: 600; }
 .button { border: 0; border-radius: 6px; font-size: 11px; font-weight: 700; transition: background .2s, transform .2s; }
 .button:hover { transform: translateY(-1px); }
+.button-theme { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 11px; border: 1px solid #d8e2d9; color: #496151; background: #fff; }
+.button-theme:hover { background: #edf3ed; }
+.theme-symbol { font-size: 15px; line-height: 1; }
 .plus-mark { color: var(--green); font-size: 17px; line-height: 0; vertical-align: -1px; margin-right: 4px; font-weight: 500; }
 .mobile-menu { display: none; }
 
@@ -703,7 +706,80 @@ h2 { font-size: 29px; letter-spacing: -1.35px; }
   .line-service-hours dd { font-size: 15px; }
   .feed-note #refresh-status { font-size: 12px; }
   .button-refresh { min-height: 44px; padding-inline: 10px; font-size: 11px; }
+  .button-theme { min-height: 40px; padding-inline: 9px; }
 }
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #ecf2ed;
+  --muted: #a6b2a9;
+  --soft-muted: #7f8d83;
+  --paper: #111a15;
+  --white: #1b2720;
+  --line: #2c3a30;
+  --green: #54c398;
+  --green-soft: #20392d;
+  --shadow: 0 16px 48px rgba(0, 0, 0, .24);
+}
+html[data-theme="dark"] body { background: var(--paper); color: var(--ink); }
+html[data-theme="dark"] .topbar { background: rgba(17, 26, 21, .94); border-bottom-color: #2b392f; }
+html[data-theme="dark"] .brand-name small,
+html[data-theme="dark"] .today-label,
+html[data-theme="dark"] .nav-link { color: #a1afa5; }
+html[data-theme="dark"] .nav-link:hover,
+html[data-theme="dark"] .nav-link.active { color: var(--ink); }
+html[data-theme="dark"] .planner-card,
+html[data-theme="dark"] .journey-form,
+html[data-theme="dark"] .station-field,
+html[data-theme="dark"] .line-service-hours,
+html[data-theme="dark"] .notice-card,
+html[data-theme="dark"] .status-card,
+html[data-theme="dark"] .line-card,
+html[data-theme="dark"] .official-social-card,
+html[data-theme="dark"] .official-update-card { background-color: #1b2720; border-color: #35453a; }
+html[data-theme="dark"] .planner-intro { background: linear-gradient(145deg, #1e3428, #192a21); }
+html[data-theme="dark"] .planner-intro h1,
+html[data-theme="dark"] h1,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3,
+html[data-theme="dark"] h4,
+html[data-theme="dark"] .notice-title,
+html[data-theme="dark"] .status-name,
+html[data-theme="dark"] .line-service-hours h3,
+html[data-theme="dark"] .line-service-hours dd { color: #e8f0e9; }
+html[data-theme="dark"] p,
+html[data-theme="dark"] .hero-intro,
+html[data-theme="dark"] .notice-body p,
+html[data-theme="dark"] .line-service-hours p,
+html[data-theme="dark"] .official-social-card p,
+html[data-theme="dark"] .official-update-card p,
+html[data-theme="dark"] .route-result { color: #b3c0b7; }
+html[data-theme="dark"] .station-field input,
+html[data-theme="dark"] .search-box input { color: #ecf2ed; background: transparent; }
+html[data-theme="dark"] .station-suggestions,
+html[data-theme="dark"] .route-result,
+html[data-theme="dark"] .official-update-empty { background: #202e25; border-color: #3a4c3e; color: #c0cdc3; }
+html[data-theme="dark"] .station-suggestion { color: #d6e1d8; }
+html[data-theme="dark"] .station-suggestion:hover,
+html[data-theme="dark"] .station-suggestion[aria-selected="true"] { background: #2b4434; color: #a5edc6; }
+html[data-theme="dark"] .button-theme { color: #d5e5d8; background: #223128; border-color: #405344; }
+html[data-theme="dark"] .button-theme:hover { background: #2b4031; }
+html[data-theme="dark"] .button-refresh { color: #a5edc6; background: #20392d; border-color: #365644; }
+html[data-theme="dark"] .button-refresh:hover { background: #294836; }
+html[data-theme="dark"] .feed-symbol,
+html[data-theme="dark"] .route-alternative-button span { background: #294333; color: #9ce3bc; }
+html[data-theme="dark"] .route-alternative-button { background: #1c2b21; color: #e1ece3; border-color: #405b48; }
+html[data-theme="dark"] .route-alternative-button:hover { background: #263c2d; }
+html[data-theme="dark"] .hero-art { background: linear-gradient(145deg, #18251d, #1f2d23 64%, #19271e); border-color: #344338; }
+html[data-theme="dark"] .hero-art::before { opacity: .08; }
+html[data-theme="dark"] .network-sketch text,
+html[data-theme="dark"] .art-caption,
+html[data-theme="dark"] .art-credit,
+html[data-theme="dark"] .art-label { fill: #a5b4a8; color: #a5b4a8; }
+html[data-theme="dark"] .sketch-stop { fill: #1b2720; }
+html[data-theme="dark"] .footer-bottom { border-top-color: #2b392f; color: #94a397; }
+html[data-theme="dark"] .footer-bottom a,
+html[data-theme="dark"] .footer-credit a { color: #a4d6b5; }
 
 .official-social-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; margin: 0 0 16px; padding: 17px 19px; border: 1px solid #dfe7df; border-radius: 13px; background: linear-gradient(110deg, #f3f7f1, #fff 72%); }
 .official-social-card h3 { margin: 2px 0 3px; color: #263b2e; font-size: 15px; line-height: 1.35; }
