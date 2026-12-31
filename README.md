@@ -1,38 +1,56 @@
-# Metroline Kolkata
+# Kolkata Metro Radar
 
-A lightweight, responsive metro guide for Kolkata. Open `index.html` in a browser; there is no build step or server.
+A commuter-first Kolkata Metro guide. The route planner is the first screen, with station search, line changes, published first/last train times, and official service and project updates.
+
+## Run locally
+
+Requires Node.js 20 or newer. From this folder:
+
+```sh
+npm start
+```
+
+Open `http://localhost:10000`. The app has no package dependencies or build step.
 
 ## What it does
 
-- Shows five Kolkata Metro line station sequences, covering 55 unique listed stations.
-- Calls out the Blue Line short-turn at Shahid Khudiram.
-- Shows the Orange Line passenger shutdown on 29–31 December 2026 while that notice is in effect.
-- Shows the special late departures on the Blue and Green lines on 31 December 2026.
-- Plans routes across the currently connected Blue, Green, Yellow, and Purple corridors. Focusing a station field opens a scrollable list of all 55 stations; typing filters it. Keyboard and touch selection show the line direction, ordered stations, stop counts, and changes.
-- Uses only the confirmed passenger interchanges: Blue–Green at Esplanade and Blue–Yellow at Noapara.
-- Keeps Orange Line stations searchable, but excludes them from route results until passenger service after the published 29–31 December 2026 suspension is confirmed by a current source.
-- Lets commuters save a delay or disruption note in browser storage on the current device.
+- Plans routes across the listed passenger network and supports all 55 station names.
+- Shows ordered stations, stop counts, line changes, rail kilometres from Metro Railway chainage tables, and stops to each transfer.
+- If an Orange Line station is not currently routeable, offers the closest useful served station where a route exists. These access distances are straight-line estimates, not walking directions.
+- Shows first and last departures, operating-day notes, and links to the official timetable for each line.
+- Refreshes Metro Railway press releases, its News & Announcements page, the PIB Kolkata RSS feed, and each official timetable page. Updates are labeled with their source and publication/check time.
+- Loads Metro Railway Kolkata’s public X timeline when the user presses Refresh, with a direct profile link if X blocks the embed.
 
-## Data and limits
+## Data limits
 
-Metro Railway Kolkata does not expose a public live train-position or live ETA feed that this site can use. The tracker therefore separates official service notices from live train tracking. “Live updates unavailable” does not mean a line has been checked and confirmed normal.
+Metro Railway does not document a public live train-location or live ETA feed for third-party websites. Refresh checks official written notices and timetable-page review dates; it does not locate trains or promise live delay estimates. No matching notice does not mean service is confirmed normal. Schedule times stay tied to the published timetable until Metro Railway changes the source; a changed review date prompts the user to open the updated official page.
 
-The Orange Line notice is date-gated to 29–31 December 2026. It reports that passenger service is suspended during trials and a Commissioner of Railway Safety inspection. The app does not infer that service resumed after that notice ended, so Orange Line routes remain unavailable until a current source confirms passenger service.
+The Orange Line notice listed no passenger service on 29–31 December 2026 and gave no reason. The app excludes Orange Line trips during those dates and does not assume service resumed afterward without a newer confirmation. Its published timetable lists weekday service only; it lists no Saturday or Sunday service.
 
-Commuter reports are local notes only. They are not uploaded, shared with other riders, verified, or sent to Metro Railway.
+## Deploy on Render
+
+Create a **Web Service** from the GitHub repository. Render can use:
+
+- Build command: `npm install`
+- Start command: `npm start`
+- Health check path: `/api/health`
+
+The server reads Render’s `PORT` environment variable. This app needs the Node server for `/api/updates`; a Render Static Site would not provide that endpoint.
 
 ## Sources
 
-- [Metro Railway Kolkata: network map](https://mtp.indianrailways.gov.in/connect/custom/MAP) (official map page; system map dated 25 August 2025)
-- [Metro Railway Kolkata: Blue Line timetable and service notice](https://mtp.indianrailways.gov.in/offerings/schemes-and-services/preview/128) (official; states Blue Line service currently runs to Shahid Khudiram and the Shahid Khudiram–Kavi Subhash section is suspended until further notice)
-- [Ministry of Railways: Rajya Sabha answer on Kavi Subhash station](https://sansad.in/getFile/annex/270/AU911_RCPPX6.pdf?source=pqars#page=2) (6 February 2026; distinguishes the Blue and Orange Line Kavi Subhash stations and says the Blue Line station was closed to passengers in July 2025)
-- [Metro Railway Kolkata: Green Line timetable](https://mtp.indianrailways.gov.in/offerings/schemes-and-services/preview/129)
-- [Metro Railway Kolkata: Purple Line timetable](https://mtp.indianrailways.gov.in/offerings/schemes-and-services/preview/130)
-- [Metro Railway Kolkata: Orange Line timetable](https://mtp.indianrailways.gov.in/offerings/schemes-and-services/preview/131)
-- [Metro Railway Kolkata: Yellow Line timetable](https://mtp.indianrailways.gov.in/offerings/schemes-and-services/preview/132)
-- [Current station sequence reference](https://www.mybharatmetro.com/kolkata/stations) (independent guide; 55 open stations counted once where a station serves two lines, checked 24 December 2026)
-- [Orange Line closure notice](https://timesofindia.indiatimes.com/city/kolkata/no-orange-line-services-from-dec-29-to-31-2026/articleshow/137090100.cms) (reports Metro Railway’s 27 December 2026 notice)
-- [Blue and Green Line New Year’s Eve service](https://www.telegraphindia.com/my-kolkata/events/kolkata-metro-to-run-late-night-services-on-blue-green-lines-on-december-31/cid/2196853) (special last trains on 31 December 2026)
-- [Live data availability note](https://kolkatametro.org/about-us/) (independent guide notes Metro Railway does not publish a real-time train feed)
+- [Metro Railway Kolkata network map](https://mtp.indianrailways.gov.in/connect/custom/MAP)
+- [Blue Line timetable and service note](https://mtp.indianrailways.gov.in/offerings/schemes-and-services/preview/128)
+- [Green Line timetable](https://mtp.indianrailways.gov.in/offerings/schemes-and-services/preview/129)
+- [Purple Line timetable](https://mtp.indianrailways.gov.in/offerings/schemes-and-services/preview/130)
+- [Orange Line timetable](https://mtp.indianrailways.gov.in/offerings/schemes-and-services/preview/131)
+- [Yellow Line timetable](https://mtp.indianrailways.gov.in/offerings/schemes-and-services/preview/132)
+- [Metro Railway detailed Blue and Green service notice](https://mtp.indianrailways.gov.in/documents/press-release/preview/250)
+- [Metro Railway press releases](https://mtp.indianrailways.gov.in/documents/press-release)
+- [Metro Railway News & Announcements](https://mtp.indianrailways.gov.in/documents/custom/NEWS%20%26%20ANNOUNCEMENT)
+- [PIB Kolkata RSS feed](https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3)
+- [Metro Railway Kolkata on X](https://x.com/metrorailwaykol)
+- [Metro Railway chainage table, Green/Yellow/Purple/Orange](https://mtp.indianrailways.gov.in/uploads/files/1709894160765-DMM%20MRK%202024.pdf)
+- [Metro Railway chainage table, Blue](https://mtp.indianrailways.gov.in/uploads/files/1681300012713-dm%20manual%20jan%202023.pdf)
 
-Station names and service restrictions were checked against these sources on 31 December 2026. The fixed source-snapshot date in the app is separate from the browser’s local date. Notices and operating details can change; confirm the current situation with Metro Railway before travelling.
+Station access estimates are rounded from public OpenStreetMap-backed Mapcarta coordinates. They are not official walking distances.
