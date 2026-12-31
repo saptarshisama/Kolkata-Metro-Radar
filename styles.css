@@ -576,6 +576,9 @@ h2 { font-size: 29px; letter-spacing: -1.35px; }
 .footer > p { color: #4e6254; font-size: 11px; line-height: 1.65; }
 .footer-bottom { color: #536459; font-size: 10px; }
 .footer-bottom a { color: #175d3e; }
+.footer-credit { color: #77877b; }
+.footer-credit a { color: #627568; text-decoration: none; }
+.footer-credit a:hover, .footer-credit a:focus-visible { color: #075e42; text-decoration: underline; }
 
 @media (max-width: 900px) {
   .planner-card { grid-template-columns: .8fr 1.2fr; }
