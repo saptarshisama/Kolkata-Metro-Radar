@@ -29,7 +29,7 @@ a { color: inherit; text-decoration: none; }
 button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid rgba(8, 125, 89, .34); outline-offset: 3px; }
 .page-wrap { width: min(1168px, calc(100% - 64px)); margin-inline: auto; }
 
-.topbar { height: 78px; padding: 0 max(32px, calc((100% - 1280px) / 2)); display: flex; align-items: center; justify-content: space-between; background: rgba(247, 248, 245, .92); border-bottom: 1px solid rgba(220, 225, 219, .75); position: sticky; top: 0; z-index: 10; backdrop-filter: blur(14px); }
+.topbar { height: 78px; padding: 0 max(32px, calc((100% - 1280px) / 2)); display: flex; align-items: center; justify-content: space-between; background: rgba(247, 248, 245, .92); border-bottom: 1px solid rgba(220, 225, 219, .75); position: relative; z-index: auto; backdrop-filter: blur(14px); }
 .brand { display: inline-flex; align-items: center; gap: 10px; flex: 0 0 auto; }
 .brand-mark { width: 29px; height: 29px; background: var(--green); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; gap: 2px; transform: rotate(-32deg); }
 .brand-mark span { width: 2.4px; height: 13px; border-radius: 3px; background: #fff; }
@@ -737,6 +737,7 @@ html[data-theme="dark"] .status-card,
 html[data-theme="dark"] .line-card,
 html[data-theme="dark"] .official-social-card,
 html[data-theme="dark"] .official-update-card { background-color: #1b2720; border-color: #35453a; }
+html[data-theme="dark"] .official-social-card { background: linear-gradient(110deg, #1b2720, #202e25 72%); }
 html[data-theme="dark"] .planner-intro { background: linear-gradient(145deg, #1e3428, #192a21); }
 html[data-theme="dark"] .planner-intro h1,
 html[data-theme="dark"] h1,
