@@ -138,10 +138,6 @@ h2 { font-size: 25px; letter-spacing: -1.1px; font-weight: 700; margin-bottom: 0
 .planner-intro .section-kicker { color: #758e7d; font-size: 8px; }
 .planner-intro h2 { position: relative; margin-top: 14px; font-size: 25px; line-height: 1.2; }
 .planner-intro p { position: relative; max-width: 220px; margin-top: 10px; margin-bottom: 0; color: #75847a; font-size: 10px; line-height: 1.7; }
-.planner-decoration { position: absolute; bottom: 21px; right: 28px; display: flex; align-items: center; gap: 5px; }
-.planner-decoration::before { position: absolute; content: ""; left: 3px; right: 3px; top: 50%; border-top: 1px solid #a9c0b1; }
-.planner-decoration span { position: relative; z-index: 1; width: 7px; height: 7px; background: #eaf2ed; border: 1.5px solid var(--green); border-radius: 50%; }
-.planner-decoration span:first-child, .planner-decoration span:last-child { background: var(--green); }
 .journey-form { position: relative; padding: 35px 36px 29px; display: grid; grid-template-columns: 1fr 145px; align-content: center; align-items: end; gap: 15px; }
 .station-field-wrap { display: grid; grid-template-columns: 1fr; gap: 9px; position: relative; }
 .station-field { height: 57px; display: flex; align-items: center; gap: 12px; padding: 0 13px; border: 1px solid #e8ebe6; border-radius: 5px; background: #fff; }
@@ -316,7 +312,6 @@ h2 { font-size: 25px; letter-spacing: -1.1px; font-weight: 700; margin-bottom: 0
   .planner-intro h1 { margin-top: 7px; font-size: 26px; }
   .planner-intro h1 br { display: none; }
   .planner-intro p { max-width: 240px; margin-top: 5px; font-size: 9px; }
-  .planner-decoration { display: none; }
   .journey-form { padding: 14px 14px 15px; gap: 10px; }
   .station-field { height: 56px; }
   .field-content input { font-size: 13px; }
@@ -817,6 +812,9 @@ html[data-theme="dark"] .station-chip,
 html[data-theme="dark"] .filter-chip { color: #d2e0d5; background: #223128; border-color: #3a4e40; }
 html[data-theme="dark"] .route-leg-detail strong,
 html[data-theme="dark"] .route-leg-detail small,
+html[data-theme="dark"] .route-change { color: #c5d5c9; }
+html[data-theme="dark"] .route-change strong { color: #8fe2ae; }
+html[data-theme="dark"] .route-change small,
 html[data-theme="dark"] .route-station-path,
 html[data-theme="dark"] .route-alternatives > p,
 html[data-theme="dark"] .route-transfer,
